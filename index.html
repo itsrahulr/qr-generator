@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Code Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f3f4f6;
+      }
+      .button-shadow {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        transition: all 0.15s ease-in-out;
+      }
+      .button-shadow:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        transform: translateY(-1px);
+      }
+      #qrcode img,
+      #qrcode canvas {
+        display: block;
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl p-6 md:p-10">
+      <h1 class="text-3xl font-extrabold text-gray-800 text-center mb-8">
+        Kovilambakkam POD QR Code Generator
+      </h1>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <!-- Left Side: Input Section -->
+        <div class="space-y-5">
+          <div>
+            <label
+              for="productIdInput"
+              class="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Product/Asset ID (e.g., 1051)
+            </label>
+            <input
+              type="text"
+              id="productIdInput"
+              placeholder="Enter Product ID (Numbers only)"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label
+              for="dateInput"
+              class="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Select Date
+            </label>
+            <input
+              type="date"
+              id="dateInput"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+            />
+          </div>
+
+          <button
+            id="generateButton"
+            class="button-shadow w-full py-3 text-lg font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg"
+          >
+            Generate QR Code
+          </button>
+
+          <div
+            id="messageBox"
+            class="hidden p-3 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-md"
+          ></div>
+        </div>
+
+        <!-- Right Side: QR Output -->
+        <div
+          id="resultContainer"
+          class="hidden flex flex-col items-center justify-center"
+        >
+          <p class="text-gray-700 font-medium mb-4 text-center">
+            Generated Code:
+          </p>
+          <div
+            id="qrcode"
+            class="p-4 bg-white rounded-xl border border-gray-200 shadow-inner"
+          ></div>
+          <p
+            id="qrDataDisplay"
+            class="text-sm text-gray-500 mt-4 break-words text-center"
+          ></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const productIdInput = document.getElementById("productIdInput");
+      const dateInput = document.getElementById("dateInput");
+      const generateButton = document.getElementById("generateButton");
+      const qrcodeDiv = document.getElementById("qrcode");
+      const qrDataDisplay = document.getElementById("qrDataDisplay");
+      const messageBox = document.getElementById("messageBox");
+      const resultContainer = document.getElementById("resultContainer");
+
+      function showMessage(message) {
+        messageBox.textContent = message;
+        messageBox.classList.remove("hidden");
+        resultContainer.classList.add("hidden");
+      }
+
+      function clearMessage() {
+        messageBox.textContent = "";
+        messageBox.classList.add("hidden");
+      }
+
+      function generateQrCode() {
+        clearMessage();
+        const productId = productIdInput.value.trim();
+        const dateValue = dateInput.value;
+
+        if (!productId || !dateValue) {
+          return showMessage(
+            "Please enter the Product/Asset ID and select a Date."
+          );
+        }
+
+        if (!/^\d+$/.test(productId)) {
+          return showMessage("Product ID must contain only numbers.");
+        }
+
+        const [year, month, day] = dateValue.split("-");
+        const formattedDate = `${day}-${month}-${year}`;
+        const qrData = `a_${productId}_${formattedDate}`;
+
+        qrcodeDiv.innerHTML = ""; // Clear old QR
+
+        try {
+          new QRCode(qrcodeDiv, {
+            text: qrData,
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H,
+          });
+          qrDataDisplay.textContent = qrData;
+          resultContainer.classList.remove("hidden");
+        } catch (error) {
+          console.error(error);
+          showMessage("An error occurred while generating the QR code.");
+        }
+      }
+
+      generateButton.addEventListener("click", generateQrCode);
+    </script>
+  </body>
+</html>
